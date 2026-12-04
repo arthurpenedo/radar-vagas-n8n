@@ -44,6 +44,14 @@ test("híbrido e presencial só valem nas cidades escolhidas; remoto vale de qua
   assert.deepEqual(soRemoto.vagas.map((v) => v.id), [4]);
 });
 
+test("data de publicação ilegível conta como antiga em vez de passar como recente", () => {
+  const vaga = (id, publishedDate) => ({ id, name: "Analista de IA", careerPageName: "E", workplaceType: "remote",
+    publishedDate, jobUrl: "https://x/" + id });
+  const { vagas, estatisticas } = filtrarVagas([{ data: [vaga(1, "abc"), vaga(2, ""), vaga(3, "2026-09-30T10:00:00Z")] }], CFG, AGORA);
+  assert.deepEqual(vagas.map((v) => v.id), [3]);
+  assert.equal(estatisticas.antigas, 2);
+});
+
 test("vaga repetida em dois termos conta uma vez só", () => {
   const { estatisticas } = filtrarVagas([respostas[0], respostas[0]], CFG, AGORA);
   assert.equal(estatisticas.duplicadas, respostas[0].data.length);

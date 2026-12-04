@@ -41,7 +41,9 @@ function filtrarVagas(respostas, cfg, agora = new Date()) {
       const vaga = normalizarVaga(bruta);
       if (vistas.has(vaga.id)) { estat.duplicadas += 1; continue; }  // a mesma vaga aparece em vários termos
       vistas.add(vaga.id);
-      if (!vaga.publicada || new Date(vaga.publicada).getTime() < limite) { estat.antigas += 1; continue; }
+      // Data ausente ou ilegível ("abc" vira NaN, e NaN < limite é falso) conta como antiga, nunca como recente.
+      const quando = vaga.publicada ? new Date(vaga.publicada).getTime() : NaN;
+      if (!(quando >= limite)) { estat.antigas += 1; continue; }
       // Remoto vale de qualquer lugar; híbrido e presencial só nas cidades escolhidas.
       const naCidade = cidades.includes(semAcento(vaga.cidade));
       const aceita = cfg.modelos.includes(vaga.modelo) && (vaga.modelo === "remoto" || naCidade);

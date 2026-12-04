@@ -24,6 +24,7 @@ function normalizarVaga(bruta) {
 
 // Um termo casa como palavra inteira ("sr" não pode barrar "srta" nem "sre").
 function contemTermo(texto, termo) {
+  if (!semAcento(termo).trim()) return false;  // termo vazio casaria com qualquer título e barraria tudo
   const t = semAcento(termo).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   return new RegExp(`(^|[^a-z0-9])${t}([^a-z0-9]|$)`).test(semAcento(texto));
 }

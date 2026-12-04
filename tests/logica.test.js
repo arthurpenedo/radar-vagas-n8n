@@ -63,6 +63,12 @@ test("termo excluído casa palavra inteira e ignora acento", () => {
   assert.ok(!contemTermo("Engenheiro SRE", "sr"));
 });
 
+test("termo excluído vazio ou só espaços não barra nenhuma vaga", () => {
+  assert.ok(!contemTermo("Analista de Dados", ""));
+  assert.ok(!contemTermo("Analista de Dados", "   "));
+  assert.ok(!contemTermo("", ""));
+});
+
 test("resumo ranqueia pela nota, respeita nota mínima e conta vagas sem nota", () => {
   const vagas = [{ id: 1, titulo: "A", empresa: "X", modelo: "remoto", link: "https://a", publicada: "2026-09-30" },
     { id: 2, titulo: "B", empresa: "Y", modelo: "hibrido", link: "https://b", publicada: "2026-09-30" },

@@ -2,7 +2,7 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const respostas = require("./fixtures/gupy.json");
 const { filtrarVagas, contemTermo, normalizarVaga } = require("../src/filtrar.js");
-const { montarResumo, escaparMarkdown } = require("../src/resumo.js");
+const { montarResumo, escaparMarkdown, escaparLink } =require("../src/resumo.js");
 
 const AGORA = new Date("2026-10-01T00:00:00Z");
 const CFG = { horas: 24 * 30, modelos: ["remoto", "hibrido"], cidades: ["São Paulo"], excluir: ["sênior", "sr"],
@@ -105,4 +105,11 @@ test("mensagem do Telegram escapa MarkdownV2 e respeita o limite", () => {
     modelo: "remoto", link: "https://x/" + i, publicada: "2026-09-30" }));
   const r = montarResumo(muitas, muitas.map(() => ({ score: 80 })), {}, { ...CFG, maximo: 200 }, AGORA);
   assert.ok(r.telegram.length <= 4096);
+});
+
+test("link com parêntese ou barra invertida é escapado dentro do (url) do MarkdownV2", () => {
+  assert.equal(escaparLink("https://x/vaga_(2)\\a"), "https://x/vaga_(2\\)\\\\a");
+  const vaga = { id: 1, titulo: "Dev", empresa: "E", modelo: "remoto", link: "https://x/v(1)", publicada: "2026-09-30" };
+  const r = montarResumo([vaga], [{ score: 80 }], {}, CFG, AGORA);
+  assert.ok(r.telegram.includes("(https://x/v(1\\))"));
 });

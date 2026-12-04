@@ -7,6 +7,11 @@ function escaparMarkdown(texto) {
   return String(texto).replace(/([_*[\]()~`>#+\-=|{}.!\\])/g, "\\$1"); // MarkdownV2
 }
 
+// Dentro de (...) de um link MarkdownV2 só `)` e `\` precisam de escape; sem isso um link com `)` quebra a mensagem.
+function escaparLink(url) {
+  return String(url ?? "").replace(/([)\\])/g, "\\$1");
+}
+
 function ranquear(vagas, notas, cfg) {
   const juntas = vagas.map((vaga, i) => {
     const nota = notas[i] || {};
@@ -29,7 +34,7 @@ function mensagemTelegram(ranking, data) {
   if (!ranking.vagas.length) linhas.push(escaparMarkdown("Nenhuma vaga nova acima da nota mínima hoje."));
   for (const v of ranking.vagas) {
     const falta = v.faltando.length ? `\n   falta: ${escaparMarkdown(v.faltando.slice(0, 3).join(", "))}` : "";
-    const linha = `*${v.nota}* · [${escaparMarkdown(v.titulo)}](${v.link})\n   ${escaparMarkdown(v.empresa)} · ${escaparMarkdown(v.modelo)}${falta}`;
+    const linha = `*${v.nota}* · [${escaparMarkdown(v.titulo)}](${escaparLink(v.link)})\n   ${escaparMarkdown(v.empresa)} · ${escaparMarkdown(v.modelo)}${falta}`;
     if (linhas.join("\n").length + linha.length > LIMITE_TELEGRAM) break;
     linhas.push(linha);
   }
@@ -74,4 +79,4 @@ function montarResumo(vagas, notas, estatisticas, cfg, agora = new Date()) {
   };
 }
 
-if (typeof module !== "undefined") module.exports = { ranquear, montarResumo, mensagemTelegram, escaparMarkdown, modeloWhatsApp, parametroModelo };
+if (typeof module !== "undefined") module.exports = { ranquear, montarResumo, mensagemTelegram, escaparMarkdown, escaparLink, modeloWhatsApp, parametroModelo };
